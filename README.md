@@ -8,7 +8,7 @@ Can a single random pass contract the expected squared distance exponentially in
 
 ## Main results
 
-Use a fresh uniform permutation each epoch, a fixed step $0<\eta<2$, and Hessians $0\preceq P_i\preceq I$. Let $\bar\mu$ be the least positive eigenvalue of the average Hessian, $\lambda=\eta(2-\eta)$ and $e_t$ the error projected orthogonally to the common kernel.
+Use a fresh uniform permutation each epoch, a fixed step $0<\eta<2$, and Hessians $0\preceq P_i\preceq I$. Assume the average Hessian is nonzero. If it vanishes and the average objective has a minimum, the objective is constant. Let $\bar\mu$ be the least positive eigenvalue of the average Hessian, $\lambda=\eta(2-\eta)$ and $e_t$ the error projected orthogonally to the common kernel.
 
 **Common minimizer.** Theorem 1 gives the following bounds after any prefix and after one complete epoch, respectively.
 
@@ -45,11 +45,12 @@ python verify.py
 
 | Program | What it checks |
 | --- | --- |
+| [Scalar margins](checks/check_constants.py) | Exact quadratic Bernstein coefficients for the step and noise inequalities in Sections 3, 4 and 7–9 |
 | [Deletion potential](checks/check_deletion.py) | Rational matrix inequalities, polynomial recursions and the moving-weight derivative at five times |
 | [Affine recursion](checks/check_noise.py) | Two noise estimates, the position swap, conditional variance and contraction of the corrected potential |
 | [Independent two-epoch enumeration](checks/check_epochs.py) | Direct products of every pair of permutations in six small problems, for six step sizes and all 204 prefix horizons |
 
-The third program checks the quadratic forms for every initial vector and noise scaling in its examples. It also checks a slightly stronger rational surrogate for the exponential epoch factor. Finite examples can expose mistakes but cannot prove the universal inequalities.
+The final program checks the quadratic forms for every initial vector and noise scaling in its examples. It also checks a slightly stronger rational surrogate for the exponential epoch factor. Finite examples can expose mistakes but cannot prove the universal inequalities.
 
 ## Paper build
 

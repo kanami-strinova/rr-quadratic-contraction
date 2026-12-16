@@ -183,7 +183,7 @@ The centered sum of squares is at most $\sum_{\ell\ne i}\|b_\ell\|^2$. The same 
 
 \paragraph{Combining epochs.} At epoch boundaries $U=0$, so both definitions give $z=e$. As in Section 5 let $J_{kn+\ell}=\mathbb{E}Y_{\ell}(e_{kn})$ for $0\leq\ell<n$. Each start uses a fresh permutation. Since $\mathbb{E}\|e_{(k+1)n}\|^2\leq\mathbb{E}Y_n(e_{kn})$, the change of potential at a boundary preserves both inequalities
 \[ J_{j+1}\leq\rho J_j+N,\qquad c\,\mathbb{E}\langle z_j,Sz_j\rangle\leq J_j-J_{j+1}+N . \]
-Here $j$ is global and $z_j$ always uses the partial sum in its current epoch. From $J_0=\|e_0\|^2$ and the empty subset we have
+Here $j$ is global. In the direct estimate $z_j=e_j$. Only the compensated estimate uses the partial sum from the current epoch. From $J_0=\|e_0\|^2$ and the empty subset we have
 \[ \mathbb{E}\|z_T\|^2\leq J_T\leq\rho^T\|e_0\|^2+G_TN . \]
 With $N_1$ this bounds the actual distance at every step. With $N_2$ it bounds the same distance at epoch boundaries, proving both distance claims.
 
