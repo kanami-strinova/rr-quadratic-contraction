@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\allowdisplaybreaks
+\emergencystretch=2em
+\title{Random reshuffling for convex quadratics}
+\author{Research preprint}
+\date{17 December 2026}
+\begin{document}
+\maketitle
+
+% PAGE 1
+\begin{abstract}
+Random reshuffling uses each component of a finite sum exactly once per epoch. We prove a squared-distance contraction at every step for convex quadratics sharing a minimizer. With maximum component smoothness one, step $\eta\in(0,2)$ and average curvature $\bar\mu$, the bound after $t$ updates is at most $\exp(-\eta(2-\eta)\bar\mu t/10)$ times the initial squared distance. A separate argument improves the epoch constant. The proof tracks the effect of removing subsets of a permutation prefix. For general convex quadratics with an attained minimum we derive noisy last-iterate distance bounds and an objective bound for the mean of the second half of the iterates. The latter recovers two noise regimes of a restarted analysis without any restarts or epoch rounding.
+\end{abstract}
+
+\section{One permutation of quadratic updates}
+
+Let $P_1,\ldots,P_n$ be self-adjoint matrices on a finite-dimensional real or complex Hilbert space, with $0\preceq P_i\preceq I$. A uniform permutation $\pi$ determines
+\[ Q_i=I-\eta P_i,\qquad T_t=Q_{\pi_t}\cdots Q_{\pi_1},\qquad M_t=\mathbb{E}(T_t^*T_t),\qquad T_0=I . \]
+Write $S=\sum_iP_i$, $\mu=\lambda_{\min}(S)$, $\bar\mu=\mu/n$, $0<\eta<2$ and $\lambda=\eta(2-\eta)$. For quadratic losses with Hessians $P_i$ sharing a minimizer, $T_t$ maps the initial error to the error after $t$ stochastic gradient steps. Unit-row Kaczmarz uses $P_i=u_i u_i^*$.
+
+\paragraph{Theorem 1.} For every $0\leq t\leq n$,
+\[ M_t\preceq (1+\lambda\mu/(Ln))^{-t} I,\qquad L=5\ \mathrm{if}\ \eta\leq1,\qquad L=9\ \mathrm{otherwise}. \]
+At the end of the epoch one also has
+\[ M_n\preceq e^{-a\lambda\mu}I,\qquad a=3/10\ \mathrm{if}\ \eta\leq1,\qquad a=3-2\sqrt{2}\ \mathrm{otherwise}. \]
+The bounds hold on the orthogonal complement of the common kernel with $\mu$ computed there. This subspace is invariant. With independent reshuffling between epochs the full-epoch bound iterates by conditioning. In particular a tight frame of $n$ unit vectors in dimension $d$ at unit step has full-epoch factor at most $\exp(-3n/(10d))$.
+
+For independent uniform draws the usual conditioning argument gives $(1-\lambda\mu/n)^t$ as an upper bound. We compare to its relaxation $e^{-\lambda\bar\mu t}$. Since $\log(1+z/L)\geq z/(L+1)$ for $0\leq z\leq1$, the exponent is within a numerical factor. This gives no universal ordering of the two sampling laws. The bound concerns $\|\mathbb{E}(T_t^*T_t)\|$. Allowing the starting vector to depend on the permutation would require controlling $\mathbb{E}\|T_t\|^2$.
+
+% PAGE 2
+\section{Keeping track of deleted samples}
+
+Fix an initial vector $x$. For an ordered prefix $s$ of length $j$, write $X(s)$ for its product applied to $x$. We identify $s$ with its set of labels when taking subsets. Deletion preserves the relative order of the remaining entries. Each shorter trajectory starts again from the same fixed initial vector. For $B\subseteq s$ define
+\[ d_B(s)=\sum_{C\subseteq B}(-1)^{|C|}X(s\setminus C),\qquad d_{\emptyset}(s)=X(s). \]
+Let $i$ be the next label, uniform over the unused ones given $s$. For $w\geq0$ put
+\[ W_j(w)=\mathbb{E}\sum_{B\subseteq s} w^{|B|}\|d_B(s)\|^2,\qquad D_j(w)=W_j'(w), \]
+\[ H_j(w)=\mathbb{E}\sum_{B\subseteq s} w^{|B|}\|P_i^{1/2}d_B(s)\|^2,\qquad H_n=0 . \]
+The expectation includes the prefix and, for $H_j$, the next label. All three polynomials have nonnegative coefficients. We take $0^0=1$ in these sums.
+
+\paragraph{Appending a label.} Splitting the deletion sum according to whether it deletes the new label gives $d_B(si)=Q_i d_B(s)$ and $d_{B\cup\{i\}}(si)=-\eta P_i d_B(s)$. Since $P_i^2\preceq P_i$,
+\[ W_{j+1}(w)\leq W_j(w)-(\lambda-\eta^2w)H_j(w). \]
+Equality holds for projections. The positive contribution from the new subsets is weighted by $w$, which we will decrease with $j$.
+
+\paragraph{Recovering the full curvature.} For $r>1$ set $b=r/(r-1)$. At the same weight $w$, with the term containing $H_{-1}$ omitted,
+\[ \mu W_j(w)\leq(n-j)H_j(w)+rjH_{j-1}(w)+(b+w)D_j(w). \]
+Indeed sum $\|P_i^{1/2}d_B(s)\|^2$ over all $i$ and then average with the weights. The unused labels give the first term. Labels in $B$ cost at most $wD_j$. For $i\in s\setminus B$ use
+\[ d_B(s)=d_B(s\setminus\{i\})+d_{B\cup\{i\}}(s),\qquad \|u+v\|^2\leq r\|u\|^2+b\|v\|^2 . \]
+Deleting a uniformly chosen used label and appending it at the end gives a uniform ordered $j$-tuple. Each output has $j$ possible insertion positions for its last entry. The first square therefore contributes $rjH_{j-1}$. In the second square each set $B'=B\cup\{i\}$ occurs $|B'|$ times with weight $w^{|B'|-1}$. This gives $bD_j$.
+
+% PAGE 3
+\section{A bound at every step}
+
+\paragraph{Proof of the prefix bound.} For $n=1$ apply $Q_1^2\preceq I-\lambda P_1$ directly. For $n\geq2$ use the following parameters, with $b=r/(r-1)$ as before,
+\[ (r,\beta,L)=(2,\lambda/2,5)\quad(\eta\leq1),\qquad (r,\beta,L)=(4,\lambda/6,9)\quad(\eta>1). \]
+Set $c=\lambda/(Ln)$, $w_j=\beta(1-j/n)$ and define
+\[ V_j=W_j(w_j),\quad R_j=rjH_{j-1}(w_j)+(b+w_j)D_j(w_j),\quad Y_j=V_j+cR_j . \]
+Use $R_0=0$. The curvature estimate gives $\mu V_j\leq(n-j)H_j(w_j)+R_j$. We next prove that the decrease in $V$ pays for the next correction,
+\[ V_j-V_{j+1}\geq c((n-j)H_j(w_j)+R_{j+1}). \]
+Apply the append inequality at weight $w_j$. By convexity of $W_{j+1}$ the additional decrease from lowering the weight is at least $(\beta/n)D_{j+1}(w_{j+1})$. By monotonicity of $H_j$, it suffices to check
+\[ \lambda-\eta^2 w_j\geq c(n-j+r(j+1)),\qquad \beta/n\geq c(b+\beta) . \]
+For $\eta\leq1$ the first follows from $(n+j)/2\geq(n+j+2)/5$. For $\eta>1$ it follows from $(n+2j)/3\geq(n+3j+4)/9$. Both use $n\geq2$. The second uses $\lambda\leq1$.
+
+Thus $Y_{j+1}\leq V_j$ and $Y_j-Y_{j+1}\geq c\mu V_j\geq c\mu Y_{j+1}$. Since $Y_0=\|x\|^2$ and $\mathbb{E}\|T_jx\|^2\leq V_j\leq Y_j$, iteration proves the first bound of Theorem 1.
+
+\paragraph{Scale of the exponent.} Take $m$ copies of each of two orthonormal bases in the real plane, rotated by $45$ degrees relative to each other. Here $n=4m$ and $\mu=n/2$. At unit step the probability of strict alternation between the two bases is $2/\binom{n}{n/2}$. On this event the normalized squared Frobenius norm is $2^{-n}$, because the squared overlap of consecutive complementary lines is $1/2$ and the first projection has trace one. Therefore
+\[ \|M_n\|\geq\operatorname{tr}(M_n)/2\geq 2^{1-2n}. \]
+Even among tight frames the worst-case factor cannot decay superexponentially in $\mu$. The numerical constants in Theorem 1 are not claimed to be optimal.
+
+% PAGE 4
+\section{A sharper bound at the end of the epoch}
+
+Assign independent uniform times $\tau_i$ on $[0,1]$. At time $s$ take all labels with $\tau_i\leq s$ in time order and apply their updates. Define $d_B(s)$ by the previous deletion formula for any $B\subseteq\{1,\ldots,n\}$, including labels yet to arrive. If any member of $B$ has not arrived, cancellation gives $d_B(s)=0$.
+
+For $i\notin B$, let $d_B^{-i}(s)$ be the corresponding difference when $i$ is permanently omitted. It is independent of $\tau_i$. Set
+\[ g_B=\mathbb{E}\|d_B\|^2,\qquad h_{B,i}=\mathbb{E}\|P_i^{1/2}d_B^{-i}\|^2 . \]
+On arrival of $i\notin B$, the difference changes from $d_B^{-i}$ to $Q_i d_B^{-i}$. For $i\in B$ it changes from zero to $-\eta P_i d_{B\setminus\{i\}}^{-i}$. Let $J_i(u)$ denote this jump in squared norm with $\tau_i=u$, all other times left random. Integrating the pathwise sum of jumps over each independent time gives
+\[ g_B(s)-g_B(0)=\sum_i\int_0^s\mathbb{E}_{-i}J_i(u)\,du . \]
+Each expectation is a polynomial, obtained by conditioning on the subset present and its order. Differentiation gives
+\[ g_B'\leq-\lambda\sum_{i\notin B}h_{B,i}+\eta^2\sum_{i\in B}h_{B\setminus\{i\},i}. \]
+There is no conditioning on survival up to $s$. Write $W=\sum_B w^{|B|}g_B$, $D=\partial_w W$ and $H=\sum_B w^{|B|}\sum_{i\notin B}h_{B,i}$. Along a decreasing weight $w=w(s)$,
+\[ W'\leq-(\lambda-\eta^2 w)H+w'D,\qquad \mu W\leq H+2\sqrt{sHD}+(1+w)D . \]
+For the second inequality, terms with $i\in B$ cost $wD$. Otherwise use $d_B=d_B^{-i}+d_{B\cup\{i\}}$. The second squares cost $D$. In the cross terms insert the indicator of $\tau_i\leq s$ on the first factor, since the second vanishes otherwise. Independence gives the factor $s$ inside Cauchy-Schwarz.
+
+Take $a$ from Theorem 1 and $w=(1-a)\lambda(1-s)/\eta^2$. Use
+\[ 2a\sqrt{sHD}\leq(1-a)sH+a^2D/(1-a) . \]
+In $W'+a\lambda\mu W$ the coefficient of $H$ is then zero. Using $w(s)\leq w(0)$, the coefficient of $D$ is at most
+\[ -\lambda\,\frac{(1-a)^2(1-a\lambda)-a\eta^2}{(1-a)\eta^2} . \]
+It suffices that $(1-a)^2(1-a\lambda)\geq a\eta^2$. For $\eta\leq1$ the left side is at least $0.343$. Otherwise $(1-a)^2=4a$ and $4(1-a\lambda)-\eta^2=(2-\eta)(2+\eta-4a\eta)\geq0$. Now $W(0)=\|x\|^2$ and $W(1)=\mathbb{E}\|T_nx\|^2$. This proves the epoch bound.
+
+% PAGE 5
+\section{An objective guarantee without restarting}
+
+Consider $F(y)=n^{-1}\sum_i f_i(y)$ with convex quadratic components $f_i$ of Hessians $P_i\preceq I$ sharing a minimizer. Choose the closest minimizer $y_*$ to $y_0$. All errors stay in the orthogonal complement of the common kernel. In this section $\mu>0$ denotes the least eigenvalue of $S$ there. Write $\bar\mu=\mu/n$ and $e_j=y_j-y_*$. Use the update $y_{j+1}=y_j-\eta\nabla f_{\pi_i}(y_j)$ with a fresh independent permutation in each epoch, where $i=1+(j\ \mathrm{mod}\ n)$. For complex variables the gradient uses the real inner product.
+
+\paragraph{Corollary 2.} For any number of updates $T\geq1$, put $h=\lfloor T/2\rfloor$ and $\bar y=(T-h)^{-1}\sum_{j=h}^{T-1}y_j$. With $L$ as in Theorem 1,
+\[ \mathbb{E}[F(\bar y)-F(y_*)]\leq\frac{L}{2\lambda(T-h)}\left(1+\frac{\lambda\bar\mu}{L}\right)^{-h}\|e_0\|^2 . \]
+The average is formed only for output. No averaged iterate is fed back into the trajectory. Neither the step nor the averaging interval requires knowledge of $\bar\mu$.
+
+\paragraph{Proof.} Keep all terms in the curvature estimate of Section 2 before replacing $S$ by $\mu I$. Within an epoch its right hand side is at least
+\[ \mathbb{E}\sum_{B\subseteq s}w_j^{|B|}\langle d_B,Sd_B\rangle\geq \mathbb{E}\langle e_j,Se_j\rangle=2n\,\mathbb{E}[F(y_j)-F(y_*)] . \]
+Here $j$ is a local index. Thus the decrease in $Y_j$ is at least $2cn$ times the expected objective gap. For $n=1$ the same follows directly with the squared error as potential and $c=\lambda/L$. At a boundary the next epoch starts with the previous final squared error, at most the previous final potential in expectation. Condition on each new start and take expectations.
+
+Explicitly set $U_{kn+\ell}=\mathbb{E}Y_\ell(e_{kn})$ for $0\leq\ell<n$, where $Y_\ell$ is the potential given the epoch start. At $\ell=n-1$ use $U_{(k+1)n}\leq\mathbb{E}Y_n(e_{kn})$. With $U_0=\|e_0\|^2$, this gives
+\[ U_{j+1}\leq(1+c\mu)^{-1}U_j,\qquad 2cn\,\mathbb{E}[F(y_j)-F(y_*)]\leq U_j-U_{j+1}. \]
+Sum from $h$ through $T-1$, use the first inequality at $h$ and apply convexity. This proves the claim.
+
+In particular at $T\geq L/(\lambda\bar\mu)$ the prefactor is at most $\bar\mu$. This yields a logarithmic dependence on accuracy at the scale $\bar\mu\|e_0\|^2$. The discussion after Corollary 2 of [6] asks about removing restarts under quadratic growth. Our argument addresses interpolating quadratics with this output rule. It uses linearity of each error update in the deletion identities.
+
+% PAGE 6
+\section{Convex quadratics without a common minimizer}
+
+Let the average $F$ attain its minimum and keep $0\preceq P_i\preceq I$. Write $b_i=\nabla f_i(y_*)$, where $y_*$ is closest to $y_0$ among minimizers of $F$. Define
+\[ \sum_i b_i=0,\qquad \sigma^2=\frac{1}{n}\sum_i\|b_i\|^2,\qquad \bar L=\frac{1}{n}\sum_i\|P_i\| . \]
+Take $S\ne0$ since otherwise $F$ is constant. Let $\Pi$ project onto the range of $S$. As $\Pi P_i=P_i\Pi=P_i$, the projected recursion uses $\Pi b_i$ with variance at most $\sigma^2$. In this section $e_j=\Pi(y_j-y_*)$ and we use $b_i$ for the projected vectors in the proof. Then
+\[ \|e_j\|=\operatorname{dist}(y_j,\mathrm{argmin}\,F),\qquad F(y_j)-F(y_*)=\langle e_j,Se_j\rangle/(2n) . \]
+Here $\mu$ and $\bar\mu$ refer to the range of $S$. For $0<\eta<2$ set
+\[ \xi=\min\{1,\lambda/\eta^2\},\qquad \alpha=\lambda/\max\{1,\eta\}^2,\qquad \rho=(1+\alpha\bar\mu/12)^{-1}, \]
+\[ N_1=21\eta^2\sigma^2/\xi,\qquad N_2=9\eta^4 n\bar L\sigma^2/\lambda,\qquad G_T=(1-\rho^T)/(1-\rho). \]
+
+\paragraph{Theorem 3.} Let $T\geq1$ and use the uninterrupted run and output convention of Section 5. The distance of the last iterate satisfies
+\[ \mathbb{E}\|e_T\|^2\leq \rho^T\|e_0\|^2+G_T N_1 . \]
+At every epoch boundary $T=kn$, one may replace $N_1$ by $\min\{N_1,N_2\}$. At every horizon, with $h=\lfloor T/2\rfloor$ and $m=T-h$, the objective at the suffix average satisfies
+\[ \mathbb{E}[F(\bar y)-F(y_*)]\leq\frac{12\rho^h}{\alpha m}\|e_0\|^2+\sigma^2\min\left\{\frac{252\eta^2}{\xi\alpha},\frac{220\eta^4 n\bar L}{\alpha\lambda}\right\} . \]
+For $\eta\leq1$ the noise term is at most $252\sigma^2\min\{\eta,n\bar L\eta^2\}$. Here $\alpha=\lambda$ and $\xi=1$. The constants deteriorate as $\eta$ tends to two.
+
+The two outputs answer different questions. Bounding the objective of the last iterate through squared distance can introduce a factor depending on the condition number. The suffix bound follows from a separate estimate on the accumulated quadratic forms. Its averaging interval can cut through an epoch at either end.
+
+% PAGE 7
+\section{One potential for two choices of error}
+
+\paragraph{Proof of Theorem 3.} When $n=1$ the noise vanishes, so Theorem 1 and Corollary 2 suffice since $\alpha\leq\lambda$. Let $n\geq2$. Within a single epoch, conditional on its start, we will use two functions $z(s)$ of the ordered prefix. One is the actual error and one includes a sum of the offsets $b_i$. Both coincide with the actual error at epoch boundaries.
+
+Use Section 2 with $X=z$, recomputing $z$ on each shorter sequence. The curvature inequality uses only deletion identities. Set
+\[ w_j=\xi(1-j/n)/2,\quad V_j=W_j(w_j),\quad c=\alpha/(12n),\quad p\in\{0,\xi/(4n)\}. \]
+Write $H_j$ and $D_j$ for values at $w_j$ when no argument is shown. Define
+\[ R_j=2jH_{j-1}(w_j)+(2+w_j)D_j,\qquad Y_j=V_j+cR_j+7pD_j/6,\quad R_0=0 . \]
+The previous polynomial in $R_j$ is evaluated at the new weight. The quantity $(n-j)H_j+R_j$ dominates both $\mu V_j$ and $\mathbb{E}\langle z(s),Sz(s)\rangle$. The latter follows by keeping the empty subset after summing the full quadratic forms.
+
+\paragraph{Sufficient decrease.} Suppose for some $N\geq0$ we have
+\[ V_j-V_{j+1}\geq\lambda H_j/4+\xi D_{j+1}/(2n)-pD_j-N . \]
+Since $\alpha\leq\min\{\xi,\lambda\}$ and $n\geq2$,
+\[ c(n+j+2)\leq\lambda/4,\qquad c(2+w_{j+1})+7p/6\leq(5+7)\xi/(24n). \]
+Use $H_j(w_{j+1})\leq H_j$. The decrease pays for the next correction and leaves
+\[ Y_{j+1}\leq V_j-c(n-j)H_j+pD_j+N , \]
+\[ Y_j-Y_{j+1}\geq c((n-j)H_j+R_j)+pD_j/6-N . \]
+Use the first inequality to bound $V_j$ from below in the second after retaining $\mu V_j$. Since $c\mu\leq1/12$,
+\[ (1+c\mu)Y_{j+1}\leq Y_j+(1+c\mu)N-(1/6-c\mu)pD_j . \]
+Thus $Y_{j+1}\leq\rho Y_j+N$. We also have a lower bound on the potential decrease by $c\,\mathbb{E}\langle z(s),Sz(s)\rangle-N$.
+
+% PAGE 8
+\section{Controlling the two noise terms}
+
+\paragraph{Direct estimate.} Take $z=e$ and $p=\xi/(4n)$. Write $i$ for the next label. To bound $B_j=\mathbb{E}\langle b_i,e(s)\rangle$, first draw a label $i$ independently of $s$. If $i\in s$, replace it by a uniform unused label $\ell$, giving $s'$. Otherwise set $s'=s$. Given $i$, the result is uniform among prefixes avoiding $i$, by symmetry. Independence and $\sum_i b_i=0$ give $B_j=\mathbb{E}\langle b_i,e(s^{\prime})-e(s)\rangle$. On replacement,
+\[ e(s')-e(s)=d_{\{\ell\}}(s')-d_{\{i\}}(s). \]
+For $j=0$ the bias is zero. Otherwise replacement has probability $j/n$. On this event both marked prefixes are uniform over prefixes with a marked position. The replacement is an involution on triples of a prefix, a marked position and an unused label. Each marked square times the event indicator has expectation at most $D_j/n$. Thus $|B_j|\leq2\sigma\sqrt{jD_j}/n$ by Cauchy-Schwarz.
+
+In the append calculation for $e(si)=Q_ie(s)-\eta b_i$, the constant affects just the old empty subset and its new partner. Relative to the homogeneous calculation the additional cost at $w=w_j$ is bounded above by
+\[ -2\eta\operatorname{Re}B_j+2\eta^2(1+w)\operatorname{Re}\mathbb{E}\langle P_ie(s),b_i\rangle+(1+w)\eta^2\sigma^2 . \]
+Set $q=j/n$. Young's inequality bounds the first two terms respectively by
+\[ pD_j+16q\eta^2\sigma^2/\xi,\qquad \lambda H_j/4+4(1+w)^2\eta^4\sigma^2/\lambda . \]
+Here $\mathbb{E}\|P_ie(s)\|^2\leq H_j$ by the empty subset. Since $\xi\eta^2\leq\lambda$ and $w\leq(1-q)/2$, the total noise coefficient in units of $\eta^2\sigma^2/\xi$ is at most
+\[ 16q+4(1+w)^2+1+w\leq 10.5+9.5q+q^2\leq21 . \]
+The homogeneous part yields $\lambda-\eta^2w\geq\lambda/2$. Lowering the weight releases $\xi D_{j+1}/(2n)$ by convexity as in Section 3. This proves the sufficient decrease with $N=N_1$.
+
+\paragraph{Compensated error.} Set $U(s)=\sum_{\ell\in s}b_\ell$, $z(s)=e(s)+\eta U(s)$ and $p=0$. Then $z(si)=Q_i z(s)+\eta^2P_iU(s)$. Write $g_B$ for the deletion difference of $U$. Only $g_{\emptyset}=U$ and $g_{\{\ell\}}=b_\ell$ survive. For each old subset both new differences receive the same additive term $\eta^2P_i g_B$. The added cost before weighting is
+\[ 2\eta^2\operatorname{Re}\langle [I-(1+w)\eta P_i]d_B,P_i g_B\rangle+(1+w)\eta^4\|P_i g_B\|^2 . \]
+Since $\eta(1+w)\leq\eta+\lambda/(2\eta)=1+\eta/2<2$, the bracket is a contraction commuting with $P_i$. The expression is at most
+\[ (\lambda/4)\|P_i^{1/2}d_B\|^2+(6\eta^4/\lambda)\langle g_B,P_i g_B\rangle \]
+by $4\eta^4/\lambda+(1+w)\eta^4\leq6\eta^4/\lambda$. The expectation of the second term is estimated next.
+
+% PAGE 9
+\section{Conditional variance and epoch boundaries}
+
+\paragraph{Finite population calculation.} Given the next label $i$, $U$ sums $j$ samples without replacement from the other $M=n-1$ vectors. Their mean is $-b_i/M$. For $M\geq2$ expansion of the square gives
+\[ \mathbb{E}[\|U\|^2\mid i]=\frac{j^2}{M^2}\|b_i\|^2+\frac{j(M-j)}{M(M-1)}\sum_{\ell\ne i}\|b_\ell+b_i/M\|^2\leq n\sigma^2 . \]
+The centered sum of squares is at most $\sum_{\ell\ne i}\|b_\ell\|^2$. The same upper bound for $M=1$ is immediate. The singleton terms add at most $w n\sigma^2$. Multiply by $\|P_i\|$ and average over $i$. Thus the weighted second terms from Section 8 sum in expectation to at most $9\eta^4 n\bar L\sigma^2/\lambda$. The same weight decrease as before verifies Section 7 with $p=0$ and $N=N_2$.
+
+\paragraph{Combining epochs.} At epoch boundaries $U=0$, so both definitions give $z=e$. As in Section 5 let $J_{kn+\ell}=\mathbb{E}Y_{\ell}(e_{kn})$ for $0\leq\ell<n$. Each start uses a fresh permutation. Since $\mathbb{E}\|e_{(k+1)n}\|^2\leq\mathbb{E}Y_n(e_{kn})$, the change of potential at a boundary preserves both inequalities
+\[ J_{j+1}\leq\rho J_j+N,\qquad c\,\mathbb{E}\langle z_j,Sz_j\rangle\leq J_j-J_{j+1}+N . \]
+Here $j$ is global and $z_j$ always uses the partial sum in its current epoch. From $J_0=\|e_0\|^2$ and the empty subset we have
+\[ \mathbb{E}\|z_T\|^2\leq J_T\leq\rho^T\|e_0\|^2+G_TN . \]
+With $N_1$ this bounds the actual distance at every step. With $N_2$ it bounds the same distance at epoch boundaries, proving both distance claims.
+
+\paragraph{Suffix estimate.} Since $G_h\leq h$ and $h\leq m$, summing the second inequality yields
+\[ c\sum_{j=h}^{T-1}\mathbb{E}\langle z_j,Sz_j\rangle\leq J_h+mN\leq\rho^h\|e_0\|^2+2mN . \]
+For $z=e$, divide by $2nm c$ and use convexity. This gives $6\rho^h\|e_0\|^2/(\alpha m)+12N_1/\alpha$.
+
+For the compensated choice, $\langle e,Se\rangle\leq2\langle z,Sz\rangle+2\eta^2\langle U,SU\rangle$. Since $\|S\|\leq n\bar L$, the extra objective cost beyond twice the estimate for $z$ is at most $\eta^2 n\bar L\sigma^2$. Thus the total noise term is bounded by
+\[ 24N_2/\alpha+\eta^2n\bar L\sigma^2\leq220\eta^4 n\bar L\sigma^2/(\alpha\lambda) , \]
+using $\alpha\lambda\leq4\eta^2$. Taking the better estimate finishes the proof.
+
+% PAGE 10
+\section{Complexity in the original units}
+
+Let $\widehat L>0$ and $\bar L$ now denote the maximum and average of the component Hessian norms before normalization. Let $\bar\mu$ be the smallest positive eigenvalue of the average Hessian and $\sigma^2$ the original gradient variance at the closest minimizer. Write $R=\|y_0-y_*\|$ and fix an objective tolerance $\epsilon>0$.
+
+\paragraph{Corollary 4.} An uninterrupted run followed by the arithmetic mean in Section 5 achieves expected objective error at most $\epsilon$ with a sufficient number of individual gradients of order
+\[ \left(\frac{\widehat L}{\bar\mu}+\min\left\{\frac{\sigma^2}{\bar\mu\epsilon},\frac{\sigma}{\bar\mu}\sqrt{\frac{n\bar L}{\epsilon}}\right\}\right)\log\left(2+\frac{\bar\mu R^2}{\epsilon}\right). \]
+The guarantee counts individual updates, including when the budget is less than one epoch. It concerns an average of the iterates just before the updates from $h+1$ to $T$.
+
+\paragraph{Proof.} Divide each component by $\widehat L$. Use primes for normalized parameters, so $\bar L'=\bar L/\widehat L$, $\bar\mu'=\bar\mu/\widehat L$, $\sigma'=\sigma/\widehat L$ and $\epsilon'=\epsilon/\widehat L$. If $\sigma>0$, choose the following step on the normalized problem,
+\[ \eta=\frac{1}{504}\min\left\{1,\max\left\{\frac{\epsilon'}{(\sigma')^2},\sqrt{\frac{\epsilon'}{n\bar L'(\sigma')^2}}\right\}\right\} . \]
+If $\sigma=0$ choose $\eta=1$. Use $\eta/\widehat L$ on the original losses. In the first case at least one branch of the simplified noise bound in Theorem 3 is at most $\epsilon'/2$. In the second it vanishes.
+
+Put $r=\bar\mu R^2/\epsilon$. Take $T$ to be the ceiling of $72\log(2+r)/(\eta\bar\mu')$. Then $h\geq T/3$ and $\log(1+\lambda\bar\mu'/12)\geq\eta\bar\mu'/13$. The initial term is bounded by
+\[ \frac{24R^2}{\eta T}\exp(-\eta\bar\mu' T/39)\leq \frac{24\epsilon'}{72\log 2}\,\frac{r}{2+r}\leq\epsilon'/2 . \]
+Substitution of the step proves the stated order. The parameter choices for this complexity bound can depend on problem information. The trajectory, once its step is fixed, needs no restart schedule.
+
+The estimate has the two noise regimes in the restarted quadratic-growth result of [6, Corollary 2]. Here each component is quadratic. The average can have a kernel because projection leaves the objective gap unchanged.
+
+% PAGE 11
+\section{Scope and prior work}
+
+\paragraph{What the contraction adds.} The independent-sampling comparison is classical for randomized Kaczmarz [1]. The random reordering analysis of Oswald and Zhou [2] and the bound uniform over orders of Han and Xie [3, Theorem 3.2] address epoch convergence. Fan et al. [4, Theorem 1] allow more general objectives with sample-size-dependent step restrictions. Evron et al. [5] use exchanges to study random task order. Our proof sums squared differences over all deletion sets. Only the analysis uses this sum.
+
+Kim, Cha and Yun [9, Theorem 3] bound the final squared distance under strongly convex average loss and convex smooth components. In our normalization their step satisfies $\eta\leq\min\{1/(2n\bar\mu),1/16\}$ for a common smoothness bound of one. Their exponent can be stronger in that range. Their argument in Appendix B.1 also provides short-prefix control by stopping the sum when $\eta\bar\mu t\leq1/2$. Theorem 1 allows $\eta\bar\mu n$ to grow without bound. In particular at unit step a tight frame can contract by an exponentially small factor in a single epoch.
+
+\paragraph{Averaging without restarts.} The same authors [9, Proposition 11] already give a guarantee without restarting for a geometrically weighted average under an additional lower step restriction. Their noise term scales as $\eta\sigma^2$. Theorem 3 uses an equally weighted suffix, includes a second noise term and accepts every stopping budget fixed in advance. The quadratic structure is essential to the present proof. The question in [6, Sections 3 and 8] remains broader.
+
+The two noise scales already appear in [6]. For quadratics the error splits, along the same permutations, into a homogeneous trajectory and a forced trajectory started at zero. The objective gap of their sum is at most twice the sum of the gaps. For complete epochs, the cumulative estimates before averaging in [6, Sections 4.2 and 4.3] can thus be combined with Corollary 2 to obtain the orders of the two noise terms for the suffix as well. Our single potential gives explicit last-distance and accumulated-loss estimates even inside an epoch.
+
+\paragraph{Other outputs.} Last-iterate objective results [7,8] concern a different observable from the suffix guarantee. Noncommutative comparisons [10,11,12] distinguish several ways to average products. In particular [12, Theorem 3.4] concerns the norm of an expected product near the identity. We bound the operator of expected squared errors, allowing negative eigenvalues of the individual updates.
+
+\paragraph{Checks.} The accompanying rational programs test the potential inequalities, the arrival-time derivative on finite examples and every prefix of two independently permuted small epochs. They are reproducibility checks. The proofs above do not depend on enumeration.
+
+% PAGE 12
+\section*{References}
+\begin{enumerate}
+\item T. Strohmer and R. Vershynin. A randomized Kaczmarz algorithm with exponential convergence. 2007. \href{https://arxiv.org/abs/math/0702226}{arXiv:math/0702226}
+
+\item P. Oswald and W. Zhou. Random reordering in SOR-type methods. Revised preprint, 2016. \href{https://arxiv.org/abs/1510.04727}{arXiv:1510.04727}
+
+\item D. Han and J. Xie. A simple linear convergence analysis of the randomized reshuffling Kaczmarz method. 2025. \href{https://arxiv.org/abs/2410.01140}{arXiv:2410.01140}
+
+\item C. Fan, C. Thrampoulidis and M. Schmidt. Fast convergence of random reshuffling under over-parameterization and the Polyak-Lojasiewicz condition. 2023. \href{https://arxiv.org/abs/2304.00459}{arXiv:2304.00459}
+
+\item I. Evron, R. Levinstein, M. Schliserman, U. Sherman, T. Koren and D. Soudry. From continual learning to SGD and back: better rates for continual linear models. ALT, 2026. \href{https://arxiv.org/abs/2504.04579}{arXiv:2504.04579}
+
+\item Zijian Liu. Random reshuffling for smooth convex optimization: dominates stochastic gradient descent. 2026. \href{https://arxiv.org/abs/2611.07406}{arXiv:2611.07406}
+
+\item Y. Zhong and J. Zhou. Improved last-iterate bounds for SGD with and without replacement. 2026. \href{https://arxiv.org/abs/2611.14811}{arXiv:2611.14811}
+
+\item Z. Chen and Z. Zhang. Large-step last-iterate convergence of random-reshuffling stochastic gradient descent. 2026. \href{https://arxiv.org/abs/2610.19444}{arXiv:2610.19444}
+
+\item Y. Kim, J. Cha and C. Yun. The phase transition in random reshuffling: tight rates under strong convexity. OPT workshop, 2026. \href{https://opt-ml.org/papers/2026/paper166.pdf}{PDF}
+
+\item B. Recht and C. Ré. Beneath the valley of the noncommutative arithmetic-geometric mean inequality: conjectures, case-studies, and consequences. 2012. \href{https://arxiv.org/abs/1202.4184}{arXiv:1202.4184}
+
+\item Y. Zhong. When the noncommutative AM-GM inequality holds. 2026. \href{https://arxiv.org/abs/2610.04874}{arXiv:2610.04874}
+
+\item Xingtu Liu. Why and when does random reshuffling beat SGD? 2026. \href{https://arxiv.org/abs/2612.12053}{arXiv:2612.12053}
+\end{enumerate}
+\end{document}
