@@ -1,0 +1,300 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{153B51}
+\definecolor{link}{HTML}{006B78}
+\usepackage[colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\head}[1]{\section{\textcolor{ink}{#1}}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\emergencystretch=2em
+\allowdisplaybreaks
+\raggedbottom
+\newcommand{\heading}[2]{\noindent{\small\color{link}\textsf{RANDOM RESHUFFLING \quad / \quad RESEARCH NOTE #1 \hfill 17 DECEMBER 2026}}\par
+\vspace{3pt}{\color{ink}\hrule}\vspace{10pt}
+{\color{ink}\LARGE\bfseries #2\par}\vspace{4pt}
+{\small AI-assisted research draft \enspace$\cdot$\enspace Open for independent verification}\par\medskip}
+\begin{document}
+\heading{02}{Sharp exponential growth for a symmetrized\\matrix arithmetic--geometric mean}
+
+For a product $T$ of positive definite factors with distinct labels, how large can $\|\E T^*T\|$ be when independent sampling gives $\E T^*T=I$? We determine the order of the full-length logarithmic gap to the counting bound and the exact optimum for self-adjoint factors. In quantum terms, we bound the probability of obtaining every outcome once in repeated measurements. Dimension is unrestricted.
+
+\head{The extremal problem}
+Take $n\ge2$ real symmetric positive semidefinite matrices with $\sum_{i=0}^{n-1} A_i^2=nI$. For a uniform permutation $\pi$ of the labels $0,\ldots,n-1$, write
+\[
+ T_m=A_{\pi_m}\cdots A_{\pi_1},\quad S_m=\E T_m^*T_m,\quad
+ U_{n,m}=\frac{n^m}{(n)_m},\qquad (n)_m=\frac{n!}{(n-m)!}.
+\]
+Write $M_{n,m}$ for the supremum of $\|S_m\|$ over all finite dimensions and \emph{positive definite} such families. Norms of matrices are operator norms. The same supremum results if positive semidefinite matrices are admitted. Indeed replacing $A_i$ by
+\[
+ A_i(\tau)=\left((A_i^2+\tau I)/(1+\tau)\right)^{1/2}
+\]
+preserves normalization, and the products converge as $\tau\downarrow0$.
+
+\begin{theorem}\label{thm:main}
+For all $1\le m\le n$,
+\[
+ 0\le \log U_{n,m}-\log M_{n,m}
+ \le O(\sqrt n).
+\]
+At full length $\log U_{n,n}-\log M_{n,n}=\Theta(\sqrt n)$. If $m/n\to c\in(0,1]$, then
+\[
+ \lim_{n\to\infty}n^{-1}\log M_{n,m}=c+(1-c)\log(1-c)
+\]
+with $0\log 0=0$. At $m=n$ the limit is $1$.
+\end{theorem}
+
+With independent uniform labels, conditioning on the final label and iterating gives $\E_{\rm iid} T_m^*T_m=I$. Retaining just the positive terms for distinct labels gives $I\succeq S_m/U_{n,m}$. This proves the upper bound on $M_{n,m}$. The limit formula for $U_{n,m}$ follows from Stirling's formula. Sections 2--3 give lower bounds and Section 5 proves the necessary loss.
+
+This is the squared-product comparison in Recht and R\'e [1, (3.2)]. De Sa [2, Sec.~2.2] already found a normalized example with $\|S_{10}\|>1$. Independent tensor factors amplify that example exponentially, as discussed in Section~\ref{sec:conseq}. Liu [3] found a sharp exponent for a different statistic, $\E\|T_m\|$, using a direct sum over orderings. Here a single input vector works for all the orderings used in the lower bound.
+
+\newpage
+\head{A tree of distinct words}
+Put $N=n-1$. Use the orthonormal basis $e_w$ indexed by words of distinct letters from $1,\ldots,N$, including the empty word $\varnothing$. Choose an integer $k\ge1$ and put $D=(k+1)^2+1$. For each unused letter $i$ at a word $w$ with $h=N-|w|$ available letters, form
+\[
+ v_{wi}=\frac{k}{\sqrt h} e_w+e_{wi},\qquad
+ B_i=\frac nD\sum_{w:\,i\notin w} v_{wi}v_{wi}^*,\qquad
+ B_0=nI-\sum_{i=1}^N B_i,\qquad A_i=B_i^{1/2}.
+\]
+For fixed $i$ the edges $w\to wi$ are disjoint. In the direct sum over all edges, the vector with entries $x_w/\sqrt h$ has squared norm $\sum_{|w|<N}|x_w|^2$, while the vector with entries $x_{wi}$ has squared norm $\sum_{w\ne\varnothing}|x_w|^2$. The triangle inequality gives
+\[
+ \sum_{i=1}^N\ip{x}{B_i x}
+ =\frac nD \sum_{w,i:\,i\notin w}\abs{k x_w/\sqrt h+x_{wi}}^2
+ \le \frac{n(k+1)^2}{D}\|x\|^2 .
+\]
+Thus $B_0\succeq(n/D)I$, and both normalizations $\sum A_i^*A_i=\sum A_i A_i^*=nI$ hold. The positive square roots may be singular in this section, as allowed by the approximation in Section 1.
+
+On a single edge the square root of $vv^*$ is $vv^*/\|v\|$. Consequently the squared forward entry of $A_i$ equals
+\[
+ \abs{\ip{e_{wi}}{A_i e_w}}^2=\frac{nk^2}{D(h+k^2)} .
+\]
+Starting at $e_\varnothing$, any sequence of $m\le N$ distinct nonzero letters has exactly one path reaching depth $m$ in $m$ steps. It follows the letters in order. No other path can cancel this coordinate because each factor increases depth by at most one.
+
+For $m<n$, the probability that the first $m$ letters omit $0$ is $(n-m)/n$. Keeping just this event and the depth-$m$ coordinate yields
+\begin{align*}
+ \|S_m\|&\ge\ip{e_\varnothing}{S_m e_\varnothing}
+ \ge \frac{n-m}{n}\prod_{h=n-m}^{n-1}\frac{nk^2}{D(h+k^2)}
+ =U_{n,m}\left(\frac{k^2}{D}\right)^m
+ \prod_{h=n-m}^{n-1}\frac{h}{h+k^2}.
+\end{align*}
+For $m=n$, keep the event that $0$ is last. Its probability is $1/n$, and $A_0$ preserves at least $n/D$ times the squared norm. Thus
+\begin{equation}\label{eq:full}
+ \|S_n\|\ge \frac1D \left(\frac{nk^2}{D}\right)^{n-1}
+ \frac{(k^2)!}{(n-1+k^2)!}
+ =\frac{U_{n,n}}D\left(\frac{k^2}{D}\right)^{n-1}
+ \prod_{h=1}^{n-1}\frac{h}{h+k^2}.
+\end{equation}
+
+The loss in the logarithm in either bound is at most
+\[
+ \log D+n\log(D/k^2)+k^2(1+\log n).
+\]
+Here we used $\log(1+k^2/h)\le k^2/h$. Taking $k=\lceil(n/\log(en))^{1/3}\rceil$ gives a loss of order at most $n^{2/3}\log^{1/3}(en)$ and proves the limit. The next section sharpens the remainder.
+
+\newpage
+\head{A square-root remainder by centering the branches}
+
+We give a second construction. It costs more notation, but yields the uniform estimate
+\[
+ \log M_{n,m}\ge\log U_{n,m}-O(\sqrt n).
+\]
+Assume $n\ge 102$, set $N=n-1$, and truncate the same tree at depth $p=N-99$. At every internal vertex $w$ write $h=N-|w|\ge100$. In the subspace of its children set
+\[
+ g_{w,i}=\sqrt{\frac h{h-1}}\left(e_{wi}-\frac1h\sum_{j\notin w} e_{wj}\right),\qquad
+ s_h=\frac nh(1-6/\sqrt h),\quad L_h=\frac n{\sqrt h}.
+\]
+Here and below the child labels range from $1$ to $N$. These unit vectors sum to zero and their outer products sum to $h/(h-1)$ times the orthogonal projection onto the zero-sum subspace of the children. Define, for $i\ne0$,
+\[
+ v_{w,i}=\sqrt{s_h}\,e_w+\sqrt{L_h}\,g_{w,i},\qquad
+ R_i=\sum_{w:\,i\notin w,\ |w|<p}\frac{v_{w,i}v_{w,i}^*}{\|v_{w,i}\|}.
+\]
+The terms need no longer have orthogonal supports. We verify the budget on their squares.
+
+\paragraph{One label.} Form a matrix $F$ whose columns are $v_{w,i}/\|v_{w,i}\|$ for this label. Its Gram matrix has identity diagonal blocks by depth, with coupling only between neighboring depths. From level $h$ to $h-1$, each row of the off-diagonal block meets at most $h-1$ child columns. The child $wi$ has already used $i$. Each other child has coefficient in $g_{w,i}$ of modulus $1/\sqrt{h(h-1)}$. Normalization can only decrease this bound on the inner product. The rows have disjoint supports, so the block norm is at most $1/\sqrt h$. Bounding each cross term by that norm times the sum of the two squared norms gives
+\[
+ F^*F\preceq \operatorname{diag}_{w}(1+2/\sqrt h).
+\]
+Since $R_i=F\operatorname{diag}_{w}(\|v_{w,i}\|)F^*$, it follows that
+$R_i^2\preceq \sum_w(1+2/\sqrt h)v_{w,i}v_{w,i}^*$.
+
+\paragraph{All labels.} In this upper bound the parent--child terms cancel when summed over $i$. At a vertex with $h$ letters left, the bound within its depth, divided by $n$, is at most
+\[
+ (1+2/\sqrt h)(1-6/\sqrt h)
+ + (1+2/\sqrt{h+1})\frac{\sqrt{h+1}}h
+ \ \le\ 1-\frac{2}{\sqrt h}\qquad (h\ge100).
+\]
+The second term bounds an entire sibling subspace, because the simplex frame operator there has norm $(h+1)/h$. At the root omit that term. At leaves $h=99$ only the second term occurs, and it is below $1/2$. Hence $\sum_{i\ne0}R_i^2\preceq(n-1)I$.
+
+\newpage
+Set $A_i=R_i+n^{-2}I$ for $i\ne0$ and $A_0=(nI-\sum_{i\ne0} A_i^2)^{1/2}$. Since $\|R_i\|\le\sqrt n$, the change in the sum of squares is at most $(2/\sqrt n+n^{-3})I\preceq I/2$. Thus $A_0^2\succeq I/2$ and all factors are positive definite.
+
+\paragraph{Forward coordinate.} Condition on $0$ being last. For $\ell=\min(m,p)$ the coordinate of the first $\ell$ letters after $\ell$ steps again requires increasing depth at every step. A forward move from a given parent stays in its own child space. To reach the specified word, every ancestor must therefore be its corresponding prefix. No cancellation is possible. At each such step the squared entry is
+\[
+ \frac{s_h L_h}{s_h+L_h}(1-1/h)
+ \ \ge\ \frac nh (1-6/\sqrt h)\frac{1-1/h}{1+1/\sqrt h}.
+\]
+Its logarithm is at least $\log(n/h)-O(1/\sqrt h)$ uniformly for $h\ge100$. For the remaining $m-\ell\le100$ steps each matrix has smallest singular value at least $n^{-2}$. Include the probability $1/n$ of the conditioning event. Since $\sum_{h=1}^{n-1}h^{-1/2}\le2\sqrt n$, we obtain
+\[
+ \log \|S_m\|\ge \sum_{j=1}^{\ell}\log\frac n{n-j}
+               -O(\sqrt n)-401\log n
+ \ge\log U_{n,m}-O(\sqrt n).
+\]
+Indeed for each $j\le\ell$ the denominator in $U_{n,m}$ is $n-j+1$, and each of the at most 100 omitted logarithms is at most $\log n$. This proves the stated remainder, uniformly in $m$.
+
+\head{Fixed conditioning and consequences}\label{sec:conseq}
+
+\begin{corollary}
+For each $\varepsilon>0$, in every sufficiently large size $n$ there are normalized real positive definite factors with spectra in $[a_\varepsilon,b_\varepsilon]\subset(0,\infty)$ and $\|S_n\|\ge e^{(1-\varepsilon)n}$. The dimension can be bounded by $\exp(O_\varepsilon(n))$.
+\end{corollary}
+
+\begin{proof}
+Take $0<\varepsilon<1$ and choose one finite block of size $h$ with $\|S_h\|>e^{(1-\varepsilon/2)h}$ using Theorem~\ref{thm:main}. For $n=bh+s$ with $0\le s<h$, take $b$ copies, each acting on a different tensor factor, and $s$ identity labels. The sum of squares is $nI$. Uniform independent arrival times generate a uniform permutation and independent internal orders for the blocks. Operators on different factors commute. Thus the new full-epoch matrix is exactly $S_h^{\otimes b}$. Its norm is $\|S_h\|^b$, and $bh\ge n-h+1$. All spectra lie in the fixed block's spectral interval enlarged to include 1. If the block dimension is $D_h$, the final dimension is $D_h^b$.
+\end{proof}
+
+The constants here can depend strongly on $\varepsilon$. The result does not provide a fixed small condition number for rates arbitrarily close to 1.
+
+\newpage
+\head{An unavoidable square-root loss for positive factors}
+The upper estimate uses positivity in comparing the first and fourth moments. Rescale the factors so the sum of squares is at most $I$, an assumption that persists on every subset.
+
+\begin{lemma}\label{lem:avoid}
+For a set $J$ of $a$ labels with $B_i\succeq0$ and $\sum_{i\in J}B_i^2\preceq I$, let $D(J,s)$ be the \emph{sum} of $T^*T$ over distinct-letter words of length $a-s$ from $J$, using factors $B_i$. For $0\le s\le a$,
+\[
+ D(J,s)\preceq H(a,s)I,\qquad H(a,s)=\exp(1+s-c\sqrt a),\quad c=1/20 .
+\]
+\end{lemma}
+\begin{proof}
+Induct on word length simultaneously for all sets. The sum over all words allowing repeats is at most $I$ by conditioning, so the claim is immediate for $H\ge1$, including the empty word. Otherwise $s+1<c\sqrt a$, hence the length is at least two. Write $D_i=D(J\setminus\{i\},s)$ and $E_i=D_i/H(a-1,s)$. By the induction hypothesis $0\preceq E_i\preceq I$. Each shorter word omits exactly $s+1$ labels. Therefore
+\[
+ \sum_i E_i=\frac{(s+1)D(J,s+1)}{H(a-1,s)}\preceq e(s+1)I.
+\]
+Group by the first letter, so $D(J,s)=\sum_i B_iD_i B_i$. If the claim fails on a unit $x$, put
+\[
+ S=\sum_i\ip{B_ix}{E_iB_ix}>\frac{H(a,s)}{H(a-1,s)}
+ \ge1-c/\sqrt a,\qquad S\le \sum_i\|B_i x\|^2\le1.
+\]
+Grouping once more gives $D_i\preceq H(a-2,s)\sum_{j\ne i}B_j^2\preceq H(a-2,s)(I-B_i^2)$. Substituting in the first grouping and using failure on $x$ gives
+\[
+ \sum_i\|B_i^2 x\|^2\le 1-H(a,s)/H(a-2,s)\le 2c/\sqrt a.
+\]
+Apply H\"older to the sum of the spectral measures of the $B_i$ at $x$, interpolating the second moment between the first and fourth. For $Z=\sum_i\ip{x}{B_i x}$ this gives
+\[
+ Z\ge \frac{(\sum_i\|B_ix\|^2)^{3/2}}{(\sum_i\|B_i^2x\|^2)^{1/2}}
+ \ge \frac{(1-c/\sqrt a)^{3/2}}{\sqrt{2c}}\,a^{1/4}.
+\]
+Insert $I=E_i+(I-E_i)$ in each summand of $Z$ and apply Cauchy--Schwarz to each of the two sums with the corresponding positive weight. This yields
+\[
+ Z\le\sqrt{e(s+1)S}+\sqrt{a(1-S)}\le(\sqrt e+1)\sqrt c\,a^{1/4}.
+\]
+The last two bounds contradict each other at $c=1/20$.
+\end{proof}
+Taking $B_i=A_i/\sqrt n$ gives $S_m/U_{n,m}=D([n],n-m)$, where $[n]$ here denotes all $n$ labels. In particular $M_{n,n}/U_{n,n}\le \exp(1-\sqrt n/20)$. Together with Section 3 this proves the claimed two-sided order of the loss.
+
+\newpage
+\head{Exact finite optimum for self-adjoint factors}
+
+Allow negative eigenvalues, but retain $\sum_i A_i^2=nI$ and impose $\|A_i\|^2\le C$, $C\ge1$. This gives a complementary upper bound on the positive definite problem.
+
+\begin{theorem}\label{thm:signed}
+For $1\le m\le n$ the maximum of $\|S_m\|$ over self-adjoint families of arbitrary finite dimension equals $\prod_{j=1}^m t_j$, where
+\[
+ t_1=1,\qquad t_{j+1}=\min\{C,(n-t_j)/(n-j)\}\qquad(1\le j<n).
+\]
+One family of real symmetric matrices attains all lengths at once.
+\end{theorem}
+
+\begin{proof}
+Fix a unit input $x$. Let $x_w$ be its image along a word $w$ and $P_j$ the sum of $\|x_w\|^2$ over all distinct-letter words of length $j$, now using all $n$ labels. Then $P_0=1$ and $P_1=n$. If any $P_j=0$, all later ones vanish. Otherwise put $b_j=P_j/[(n-j+1)P_{j-1}]$. We have $b_1=1$, $b_j\le C$ and $\ip{x}{S_m x}=\prod_{j=1}^m b_j$.
+
+From all one-letter extensions subtract at least those that immediately repeat the last letter. For $j\ge1$, self-adjointness and Cauchy--Schwarz give
+\[
+ nP_j-P_{j+1}\ \ge\!
+ \sum_{\substack{|w|=j-1\\i\notin w}}\|A_i^2 x_w\|^2
+ \ \ge\ \frac{P_j^2}{(n-j+1)P_{j-1}},
+\]
+since $\sum_{w,i}\ip{x_w}{A_i^2x_w}=P_j$. Hence $b_j+(n-j)b_{j+1}\le n$.
+
+The sequence $t_j$ is nondecreasing since $t_j\le n/(n-j+1)$. After reaching $C$ it stays there. Let $\ell$ be the length of the initial segment of $1,\ldots,m$ strictly below the cap. For $j>\ell$ use $b_j\le C=t_j$. If $\ell\le1$ we are done. Otherwise set $\lambda_\ell=0$ and work backwards with
+$\lambda_{j-1}=(1/t_j-\lambda_j)/(n-j+1)$, $j=\ell,\ldots,2$.
+Induction gives $0\le\lambda_j\le1/t_j$. For $\Delta_j=b_j-t_j$ we have $\Delta_1=0$ and
+\[
+ \sum_{j=1}^{\ell}\log(b_j/t_j)
+ \le\sum_{j=2}^{\ell}\frac{\Delta_j}{t_j}
+ =\sum_{j=1}^{\ell-1}\lambda_j(\Delta_j+(n-j)\Delta_{j+1})\le0 .
+\]
+
+Use the full word tree on $n$ letters. Each $A_i$ has symmetric edges $w\leftrightarrow wi$ with weight $\sqrt{t_{j+1}}$ when $|w|=j$ and $i$ is unused. At depth $j\ge2$, each used letter except the last gives a diagonal entry with square
+$[n-(n-j)t_{j+1}-t_j]/(j-1)$, omitting the term with $t_{n+1}$ at a leaf. The numerator lies in $[0,j-1]$ by the recurrence and $t_j\ge1$. Each color acts on disjoint edges and singletons. The squares sum to $nI$ at every vertex, including depths 0 and 1 since $t_1=t_2=1$. Every fresh letter at the root or any subsequent prefix advances one edge, giving equality.
+\end{proof}
+
+\newpage
+\head{Consequences and scope}
+
+For fixed $C$ and $m=n$, Theorem~\ref{thm:signed} gives
+\[
+ \lim_{n\to\infty}\frac1n\sum_{j=1}^n\log t_j
+ =\int_0^1\log\min\{C,(1-x)^{-1}\}\,dx=1-\frac1C .
+\]
+Indeed the recurrence is bounded above by $\min\{C,n/(n-j+1)\}$ at index $j$ and below for $j\ge2$ by the same expression with numerator $n-C$. For $n>C$ their logarithmic gap is at most $-\log(1-C/n)$. Thus a fixed cap strictly below infinity precludes exponent 1, even allowing negative eigenvalues.
+
+For the unrestricted case use $C=n$. The full-length optimum divided by $U_{n,n}$ equals $\prod_{j=1}^{n-1}(1-t_j/n)$. With $h=n-j+1$ we have $1/(h+1)\le t_j/n\le1/h$, by applying the upper bound also at $j-1$ (and checking $j=1$). Hence the ratio lies between $1/n$ and $2/(n+1)$. Thus the logarithmic loss for unrestricted self-adjoint factors has order $\log n$. Positivity increases it to order $\sqrt n$ by Section 5.
+
+\paragraph{Comparison with a proposed polynomial bound.}
+Albar, Junge and Zhao [4, Theorems 1.2 and 2.9, version 1] give, in this notation, the upper estimate $\|S_m\|\le 1+(1+C)m(m-1)/(2n)$ under the stated normalization. Both orientations of their normalization coincide for our symmetric factors. On page 9 the passage following Remark 2.7 would require $(n-j)!\,n^{j-1}/n!\le1/n$. The strict reverse holds for $2\le j\le n$. The following example tests the statement independently of that step.
+
+Take $n=m=128$ and $k=3$ in Section 2, so $D=17$. Since $C\le n$, the proposed upper bound is at most $16385/2$. In contrast, (\ref{eq:full}) is
+\[
+ \frac{1}{17}\left(\frac{1152}{17}\right)^{127}\frac{9!}{136!}>20109.
+\]
+Even with $\tau=10^{-6}$ in Section 1 the lower bound exceeds $15000$. Indeed each nonzero edge eigenvalue $\lambda$ of $B_i$ exceeds 1, so the forward amplitude retains a fraction $(\sqrt{\lambda+\tau}-\sqrt\tau)/\sqrt{(1+\tau)\lambda}\ge(1-\sqrt\tau)/\sqrt{1+\tau}$. The final squared action retains its lower bound divided by $1+\tau$. These scalar comparisons use rational arithmetic in \texttt{check\_tree.py}. The dimension of this example is extremely large. The check uses the formula, with separate direct tree checks in small dimensions.
+
+The failure of polynomial growth also follows by tensorizing the ten-factor example of [2], whose full-length eigenvalue exceeds 1. The new targets here are the leading rate under positivity and the finite optimum under self-adjointness. Our factors need not be projections. The construction makes no claim about hyperplane projection products.
+
+\newpage
+\head{Repeated measurement of one quantum system}
+
+Take an $n$-outcome instrument with one Kraus matrix $K_i$ per outcome and $\sum_iK_i^*K_i=I$. At each step use the same instrument on the post-measurement state, without resetting it or applying additional controls. For unit initial vector $x$, a string of outcomes has probability $\|K_{i_m}\cdots K_{i_1}x\|^2$ by the conditional state update. See [5] for the setting of repeated measurements. The supremum over initial states is attained on a pure state by linearity in the density matrix.
+
+For the L\"uders update of effects $E_i$, take $K_i=\sqrt{E_i}$. With $A_i=\sqrt n K_i$, the probability that all $n$ outcomes in $n$ steps are distinct is $\ip{x}{S_n x}/U_{n,n}$. The upper proofs hold over complex spaces and all lower examples are real. The following table therefore gives extremal probabilities over instruments, initial states and unrestricted finite dimensions.
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Condition on the $K_i$ & Largest probability of no repeat\\
+\hline
+Commuting positive matrices & $n!/n^n$\\
+Positive matrices (L\"uders) & $\exp[-\Theta(\sqrt n)]$\\
+Self-adjoint matrices & $\prod_{j=1}^n t_j/U_{n,n}=\Theta(1/n)$, $C=n$\\
+General matrices & $1$\\
+\hline
+\end{tabular}
+\end{center}
+
+For commuting positive matrices, diagonalize jointly. Each coordinate has $n$ squared entries summing to one. Its no-repeat probability is $n!$ times their product, maximized by equal entries. For general matrices take $K_i=e_{i+1}e_i^*$ with cyclic indices and start at $e_1$. This gives a deterministic cycle. The middle rows follow from Theorems~1 and~\ref{thm:signed}. The comparisons allow the instrument to vary with $n$.
+
+\section*{References and reproducibility}
+\begin{enumerate}
+\item B. Recht and C. R\'e. Beneath the valley of the noncommutative arithmetic--geometric mean inequality. 2012. \href{https://arxiv.org/abs/1202.4184}{arXiv:1202.4184}, Conjecture 3.1, equation (3.2).
+\item C. De Sa. Random reshuffling is not always better. NeurIPS 2020.
+\href{https://proceedings.neurips.cc/paper/2020/file/42299f06ee419aa5d9d07798b56779e2-Paper.pdf}{Section 2.2, page 4}.
+\item Z. Liu. A graph-theoretic approach to matrix AM--GM: Counterexamples and sharp exponential bounds. 2026. \href{https://arxiv.org/abs/2611.07649}{arXiv:2611.07649}, Theorem 5.3 and Corollary 5.4.
+\item W. Albar, M. Junge and M. Zhao. On the symmetrized arithmetic-geometric mean inequality for operators. 2018. \href{https://arxiv.org/pdf/1803.02435v1}{arXiv:1803.02435v1}, equations (1.3), (2.2) and pages 3, 7--9.
+\item E. Haapasalo, T. Heinosaari and Y. Kuramochi. Saturation of repeated quantum measurements. \href{https://arxiv.org/abs/1603.04271}{arXiv:1603.04271}.
+\end{enumerate}
+
+The \href{https://github.com/kanami-strinova/rr-quadratic-contraction/tree/main/notes}{companion directory} contains the source and an exact Python check of the elementary tree construction and the self-adjoint recurrence. It uses Python 3.10 or later and the standard library. Run \texttt{python -ISB check\_tree.py} in that directory. The estimates for the centered construction in Section 3 are analytical. The finite checks do not prove them.
+
+This research note is a draft. Priority has not been established. Corrections and references to earlier arguments are welcome.
+\end{document}

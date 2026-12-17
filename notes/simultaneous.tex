@@ -1,0 +1,277 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{153B51}
+\definecolor{link}{HTML}{006B78}
+\usepackage[colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\head}[1]{\section{\textcolor{ink}{#1}}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\emergencystretch=2em
+\allowdisplaybreaks
+\raggedbottom
+\newcommand{\heading}[2]{\noindent{\small\color{link}\textsf{RANDOM RESHUFFLING \quad / \quad RESEARCH NOTE #1 \hfill 17 DECEMBER 2026}}\par
+\vspace{3pt}{\color{ink}\hrule}\vspace{10pt}
+{\color{ink}\LARGE\bfseries #2\par}\vspace{4pt}
+{\small AI-assisted research draft \enspace$\cdot$\enspace Open for independent verification}\par\medskip}
+\begin{document}
+\heading{01}{Simultaneous contraction in a randomly\\reshuffled Kaczmarz pass}
+
+How many rows are needed for a single random order to reduce the error for \emph{every} input? We give general upper and lower bounds on the logarithmic scale, an improved upper bound under a local fourth-moment hypothesis, and an exact large-deviation rate in slowly growing dimension.
+
+\head{Results}
+Let $u_1,\ldots,u_n$ be real or complex unit vectors in dimension $d\ge2$ and assume $\sum_i P_i=rI$, where $P_i=u_i u_i^*$ and $r=n/d$. Labels are distinct even when vectors coincide. Use $Q_i=I-P_i$ and $T=Q_{\pi_n}\cdots Q_{\pi_1}$ for a uniform permutation. Define
+\[
+ A=\sup_{\|x\|=1}\E\|Tx\|^2,\qquad
+ B=\E\sup_{\|x\|=1}\|Tx\|^2=\E\|T\|_{\op}^2,\qquad
+ f=\max_i\sum_j|\ip{u_i}{u_j}|^4 .
+\]
+A fixed initial error is measured by $A$. The second quantity allows the worst initial error to depend on the entire order. Our earlier draft [1] gives $A\le e^{-0.3r}$, hence $B\le d e^{-0.3r}$ by the trace bound. We improve the latter estimate and quantify the separation.
+
+\begin{theorem}\label{t:results}
+The following assertions hold, with natural logarithms.
+\begin{enumerate}
+\item For every such frame, $B\le \E\|T\|_F^2\le d\,2^{-r}$.
+\item If $r\to\infty$ and $f=o(r)$, then $\E\|T\|_F^2\le d\,\exp(-(1-o(1))r)$.
+\item As $d,r\to\infty$ with integral $r$ and $\limsup r/\log d<1$, there exist real frames with $B\to1$. They may be chosen as unions of $r$ orthonormal bases with every $d$ rows independent.
+\end{enumerate}
+\end{theorem}
+
+Thus $\liminf r/\log d>1/\log 2$ suffices for $B\to0$ in general. Under the second hypothesis $\liminf r/\log d>1$ suffices. The lower examples have dense clusters of similar rows. They do not prove a matching lower bound under $f=o(r)$.
+
+\begin{theorem}\label{t:tail}
+Use dimension $b\ge2$, $N=br$ rows, and integral $r\to\infty$. Allow $b$ to vary and assume $0<q\le q_*<1$ and $b^3(1+\log(1/q))=o(r)$. Then
+\[
+ \log\sup_{\mathcal F}\Prb(\|T\|_{\op}^2\ge q)
+ = N\log(1-1/b)+o(r)
+\]
+over all unit-norm tight frames. The same rate holds for any prescribed unit input, with the supremum again over frames.
+\end{theorem}
+
+\newpage
+\head{A bound for a symmetrized projection product}
+
+Let $R_i$ be orthogonal projections on any finite-dimensional real or complex Hilbert space and $D_i=I-R_i$. Suppose $\sum_iD_i\succeq\gamma I$. Fix $x$ and let $g_S$ be the mean of the products of the $R_i$ over all internal orders of the set $S$, applied to $x$. By conditioning on the final label,
+\[
+ g_\varnothing=x,\qquad |S|g_S=\sum_{i\in S}R_i g_{S\setminus\{i\}}\quad(S\ne\varnothing).
+\]
+Independently include each label in $S$ with probability $t$ and put $G(t)=\E_t\|g_S\|^2$. For each $i$ write $\E_{-i}$ for Bernoulli sampling on the other labels and set $a=g_S$, $b=g_{S\cup\{i\}}$ in that expectation. Differentiating the product probabilities gives
+\[
+ -G'(t)=\sum_i\E_{-i}(\|a\|^2-\|b\|^2)
+       =\sum_i\E_{-i}\big(\|D_i a\|^2+\|b-R_i a\|^2\big).
+\]
+Indeed the extra term on the right is $2\operatorname{Re}\sum_i\E_{-i}\ip{b}{b-R_i a}$. Grouping by $S\cup\{i\}$ makes it zero by the recurrence, since each choice of the last label has the same weight. Also $\|b-R_i a\|^2\ge\|D_i b\|^2$. Thus for $0<t<1$,
+\begin{equation}\label{eq:energy}
+ -G'(t)\ge \E_t\ip{g_S}{C_Sg_S},\qquad
+ C_S=\sum_i w_iD_i,\qquad
+ w_i=\begin{cases}1/t&i\in S,\\1/(1-t)&i\notin S .\end{cases}
+\end{equation}
+In particular $-G'\ge\gamma G/\max(t,1-t)$. Integrating gives
+\[
+ \boxed{\ \|\E R_{\pi_n}\cdots R_{\pi_1}\|_{\op}\le 2^{-\gamma}\ } ,
+\]
+because $\int_0^1dt/\max(t,1-t)=2\log 2$ and $G(1)$ is the squared norm of the mean applied to $x$.
+
+\paragraph{Passing to squared errors.}
+Apply this result on the Hilbert space of matrices with inner product $\tr(X^*Y)$, starting at $x=I$. The maps $R_i X=Q_i X Q_i$ are orthogonal projections. In this space
+\[
+ D_i X=P_i X+X P_i-P_i X P_i,\qquad
+ \ip X{D_i X}\ge\|P_i X\|_F^2 .
+\]
+Indeed the remaining term is $\|Q_i X P_i\|_F^2$. Thus $\gamma=r$ is valid, $0\preceq g_S\preceq I$ as matrices, and $g_{[n]}=\E TT^*$. Consequently
+\[
+ B\le\tr(g_{[n]})\le\sqrt{dG(1)}\le d\,2^{-r}.
+\]
+This proves part 1. It uses two different Hilbert spaces. The last inequality alone does not give a dimension-free estimate on $A$.
+
+\newpage
+\head{A local condition on fourth powers}
+
+Set $M=\max_i\|\sum_j |\ip{u_i}{u_j}|^2P_j\|_{\op}$. Testing on $u_i$ and applying Cauchy--Schwarz to the quadratic form on any unit vector gives
+\[
+ 1\le f\le M\le\sqrt{rf}\le r .
+\]
+For $r\to\infty$, $\max_{i\ne j}|\ip{u_i}{u_j}|^2=o(1)$ implies $f=o(r)$ since $f\le1+(r-1)\max_{i\ne j}|\ip{u_i}{u_j}|^2$. More generally $f=o(r)$ is equivalent to having, for each fixed $\alpha>0$, only $o(r)$ labels $j$ with $|\ip{u_i}{u_j}|^2\ge\alpha$, uniformly in $i$. For the reverse implication, the smaller terms of the fourth-power sum contribute at most $\alpha r$.
+
+\paragraph{One row at a time.}
+Write $H_S=\sum_{i\in S}P_i$. Call label $i$ exceptional when $\|(H_S-t r I)u_i\|>\varepsilon r$, where $t r$ means $t$ times the redundancy. For every $t$,
+\begin{equation}\label{eq:tail}
+ \Prb_t(i\text{ exceptional})\le\exp[-(\varepsilon^2 r^2-r/2)/M].
+\end{equation}
+To see this, write $Z=(H_S-t r I)u_i=\sum_j(\xi_j-t)v_j$ with $v_j=P_j u_i$. Regard complex vectors as real vectors with the real part of the inner product. The real covariance proxy $K=\sum_j v_jv_j^{\mathsf T}$ has trace $r$ and norm at most $M$, since $(\operatorname{Re}\ip{v_j}{z})^2\le|\ip{v_j}{z}|^2$. For an independent standard real Gaussian $g$ and $0\le s\le1/M$,
+\[
+ \E e^{s\|Z\|^2}=\E_g\E_\xi e^{\sqrt{2s}\ip{g}{Z}}
+ \le\E_g e^{s g^{\mathsf T} K g/4}
+ =\det(I-sK/2)^{-1/2}\le e^{sr/2}.
+\]
+The first bound uses the centered Bernoulli moment estimate $\E e^{a(\xi-t)}\le e^{a^2/8}$, obtained by integrating the second derivative of the log moment, a Bernoulli variance at most $1/4$. The last uses $-\log(1-z)\le2z$ for $0\le z\le1/2$. Markov's inequality at $s=1/M$ gives (\ref{eq:tail}).
+
+\begin{lemma}\label{l:local}
+Suppose $L\succeq I$, $0\preceq V\preceq L$ and $\|(L-2I)V\|\le a\le1$ on a finite-dimensional Hilbert space. Then $L-I\succeq V/2-3aI$.
+\end{lemma}
+\begin{proof}
+For a top unit eigenvector of $V$ with eigenvalue $\lambda$, $\lambda^2\le2\lambda+a$, so $\lambda\le2+a/2$. Put $P=L-I$ and $Y=V/2$. Then $\|PY-Y\|\le a/2$. Expanding $(I-Y)P(I-Y)\succeq0$ gives
+\[
+ P\succeq PY+YP-YPY\succeq 2Y-Y^2-a(1+\|Y\|/2)I.
+\]
+Since $0\preceq Y\preceq(1+a/4)I$, this is at least $Y-3aI$.
+\end{proof}
+
+\newpage
+\head{Using the local estimate}
+
+Take $\delta\le t\le1-\delta$ with $0<\delta<1/2$. Write $D=\sum_i w_iP_i$ and use $\mathcal L_D X=DX$, $\mathcal R_D X=XD$. Define
+\[
+ \mathcal B X=\sum_{i\ {\rm ordinary}} w_i\tr(P_i X)P_i ,
+\]
+where ordinary means nonexceptional. Define $\mathcal B_{\rm exc}$ by summing over the exceptional labels. Because $P_i$ has rank one,
+$C_S=\mathcal L_D+\mathcal R_D-\mathcal B-\mathcal B_{\rm exc}$.
+We have $\mathcal B\preceq\mathcal L_D,\mathcal R_D$, since
+$|\tr(P_iX)|^2\le\min\{\|P_i X\|_F^2,\|XP_i\|_F^2\}$, and both multiplication operators dominate $rI$.
+
+We next show
+\[
+ \|(\mathcal L_D-2rI)\mathcal B\|\le a r^2,\qquad
+ a=\varepsilon/\delta^2 .
+\]
+Indeed $D-2rI=(1/t-1/(1-t))(H_S-t r I)$. For ordinary $i$ this implies $\|(D-2rI)u_i\|\le\varepsilon r/\delta$. Write $c_i=w_i\tr(P_i X)$ on ordinary labels and $c_i=0$ otherwise, so $\sum_i|c_i|^2\le r\|X\|_F^2/\delta^2$. With $U$ the matrix of columns $u_i$,
+\[
+ (D-2rI)\mathcal B X=[\,c_i(D-2rI)u_i\,]_{i=1}^n U^* .
+\]
+The first factor has Frobenius norm at most $(\varepsilon r/\delta)\|c\|_2$ and $\|U\|_{\op}=\sqrt r$. This proves the estimate. Taking adjoints gives its right-multiplication counterpart.
+
+Apply Lemma~\ref{l:local} with $L=\mathcal L_D/r$ and then $\mathcal R_D/r$, each time with $V=\mathcal B/r$, assuming $a\le1$. Addition gives $C_S\succeq(2-6a)rI-\mathcal B_{\rm exc}$. The special input $I$ ensures $0\preceq g_S\preceq I$, so each exceptional label costs at most $1/\delta$ in the quadratic form at $g_S$. By (\ref{eq:energy}) and (\ref{eq:tail}),
+\[
+ G'(t)\le -(2-6a)r G(t)+\frac n\delta \exp[-(\varepsilon^2r^2-r/2)/M].
+\]
+Let $\theta=(M/r)^{1/6}$. When $\theta\le1/12$, take $\delta=\theta$, $\varepsilon=2\theta^3$. Then $a=2\theta$, $\beta=2-12\theta\ge1$, and the exponential in the error term is at most $e^{-7r/2}$ since $M\ge1$. Integrating and using monotonicity outside the interval gives
+\[
+ G(1)/d\le e^{-\beta(1-2\theta)r}+\frac{e^{-7r/2}}{\beta\theta},
+ \qquad
+ \frac{\E\|T\|_F^2}{d}\le e^{-(1-8\theta)r}+\theta^{-1/2} e^{-7r/4}.
+\]
+Here $n=dr$ cancels after integration. Since $\theta\ge r^{-1/6}$ and $M=o(r)$ under the hypothesis, this proves part 2 in all dimensions.
+
+\newpage
+\head{A probability upper bound from a Gaussian path}
+We prove Theorem~\ref{t:tail}. Put $\ell=\log(1/q)$, $N=br$ and fix $0<\alpha<1$. For a sequence of arbitrary unit directions $z_j$ form the $N\times N$ weights
+\[
+ W_{ji}=1-\alpha\|P_i z_j\|^2 .
+\]
+All row sums are $N-\alpha r$. Put $k=\lceil N-\alpha r\rceil$. The expectation of $\prod_j W_{j,\pi_j}$ is the permanent divided by $N!$. Increase entries within $[0,1]$ to give row sum $k$. By linearity in each row one can then maximize over zero-one rows of sum $k$ (two fractional coordinates would allow a perturbation in either direction). The Br\'egman--Minc bound [2] gives
+\[
+ \E_\pi\prod_j W_{j,\pi_j}\le(k!)^{N/k}/N!
+ \le\exp\{N\log(1-\alpha/b)+O(\log N)\}.
+\]
+For completeness, choose a uniform feasible permutation if one exists and reveal its values in an independent uniform order of positions. The chain rule bounds its entropy by the sum of the expected logarithms of the numbers of available allowed labels. For a fixed permutation, a row's reveal rank among the positions using its $k$ allowed labels is uniform from 1 to $k$. Each expected logarithm is therefore $\log(k!)/k$. Stirling's estimate is uniform since $k\ge N/2$.
+
+Now suppose $\|T\|_{\op}^2\ge q$. Choose a realizing input and let $y_j$ be its unit direction just before update $j$. Write $a_j=\|P_{\pi_j}y_j\|$. Then
+\[
+ \sum_j a_j^2\le-\sum_j\log(1-a_j^2)\le\ell,\qquad
+ \sum_{j<N}\|y_{j+1}-y_j\|^2\le2\ell ,
+\]
+because the squared step of the unit directions is $2(1-\sqrt{1-a_j^2})$.
+
+Work in real dimension $D=b$ or $2b$, so each $P_i$ is a real projection of rank $D/b$. For fixed $\sigma>0$ take a Gaussian path independent of the order,
+\[
+ g_{j+1}=\rho g_j+\sqrt{1-\rho^2}\,\xi_j,\qquad
+ \rho=1-\sqrt{(1+\ell)/N},
+\]
+where $g_1,\xi_1,\ldots$ are independent $N(0,\sigma^2 I_D/D)$ vectors. For all sufficiently large $r$ we have $0<\rho<1$. Let $\nu$ be its law and $\nu_y$ the law after adding the deterministic path $y$ for this permutation. Comparing the initial and innovation densities gives
+\[
+ K={\rm KL}(\nu_y\|\nu)=\frac D{2\sigma^2}
+ \left(1+\sum_{j<N}\frac{\|y_{j+1}-\rho y_j\|^2}{1-\rho^2}\right)
+ \le\frac{2D}{\sigma^2}\sqrt{N(1+\ell)}=o(r).
+\]
+Indeed the squared numerator equals $\rho\|y_{j+1}-y_j\|^2+(1-\rho)^2$. This is where $b^3(1+\ell)=o(r)$ is used.
+
+\newpage
+\head{Completing the tail estimate}
+
+Take $z_j$ to be the normalized path coordinate, defined almost surely under either Gaussian law. Under $\nu_y$ it is $(y_j+g_j)/\|y_j+g_j\|$. By rotational symmetry about $y_j$, its second moment is $A y_j y_j^{\mathsf T}+B(I-y_j y_j^{\mathsf T})$ with $A\le1$ and $B\le4\sigma^2/(D-1)$, since $\|z_j-y_j\|\le2\|g_j\|$. Hence
+\[
+ \E_{\nu_y}\|P_{\pi_j}z_j\|^2\le a_j^2+8\sigma^2/b.
+\]
+For $Z=\prod_j W_{j,\pi_j}$, Jensen's inequality applied to $Z\,d\nu/d\nu_y$ gives
+\[
+ \log\E_\nu Z\ge \E_{\nu_y}\log Z-K
+ \ge\log(1-\alpha)(\ell+8\sigma^2r)-K,
+\]
+using $\log(1-\alpha x)\ge x\log(1-\alpha)$ on $[0,1]$. The lower bound holds for every successful permutation. Compare its average with the permanent bound for the order-independent prior. If $p$ denotes the success probability, we get
+\[
+ \log p\le N\log(1-\alpha/b)-\log(1-\alpha)(\ell+8\sigma^2r)+o(r).
+\]
+The error is uniform in the frame for fixed $\alpha,\sigma$. The difference between $N\log(1-\alpha/b)$ and $N\log(1-1/b)$ is at most $2(1-\alpha)r$. Divide the excess by $r$, take a limsup, then let $\sigma\downarrow0$ followed by $\alpha\uparrow1$. This proves the upper half of Theorem~\ref{t:tail}.
+
+\paragraph{Lower bound in dimension two.}
+Take an even $L\sim\sqrt r$. Use the $L$ normals with angles $j\pi/L$, $0\le j<L$, and add $r-L/2$ copies of each coordinate vector. Orthogonal pairing makes the frame tight. The event of sorted angles, with arbitrary orders within ties, has probability at least
+\[
+ \frac{[(r-L/2)!]^2}{(2r)!}\ge 4^{-r} r^{-L} .
+\]
+A fixed input orthogonal to the first normal retains squared norm $\cos^{2(L-1)}(\pi/L)\to1$. This gives the desired exponent.
+
+\paragraph{Lower bound for $b\ge3$.}
+Generate a uniform permutation by assigning each labelled row an independent uniform time on $[0,1]$. Split the interval into $b$ holds of equal length $(1-(b-1)/r)/b$ interleaved with $b-1$ transition windows of length $1/r$. In the $j$th hold we want the trajectory to point along $e_j$, starting at $e_1$. Set $L=\lfloor\sqrt r\rfloor$.
+
+\newpage
+In window $j$, place the following $L$ normals, requiring each to arrive in the corresponding one of its $L$ successive equal slots.
+\[
+ u_{j,l}=-\sin(\phi_l)e_j+\cos(\phi_l)e_{j+1},
+ \qquad \phi_l=l\pi/(2L),\qquad 1\le l\le L .
+\]
+Add one orthogonal partner in the same plane for every such normal. Require each partner to arrive in a specified hold other than $j$ and $j+1$. Write $d_j$ for the degree of $j$ in the path $1,\ldots,b$. Fill the frame with $r-d_j L$ copies of $e_j$, requiring each copy to avoid hold $j$ and its incident windows. This gives $rI$ exactly because each pair contributes the identity on its coordinate plane.
+
+On this event all fillers and partners leave the trajectory unchanged. The rotating normals project it onto the successive lines with angles $\phi_l$. Its final squared length is
+\[
+ \cos^{2L(b-1)}\big(\pi/(2L)\big)\longrightarrow1,
+\]
+since $b/L\to0$. The specified slots have length $1/(rL)$ and holds have length at least $1/(2b)$ eventually. The log probability cost for the special pairs is $O(bL\log r)=o(r)$, and each filler succeeds with probability at least $1-1/b-2/r$. Independence gives log probability at least
+\[
+ br\log(1-1/b-2/r)-o(r)=N\log(1-1/b)-o(r).
+\]
+This proves Theorem~\ref{t:tail}. A global orthogonal or unitary change of coordinates aligns the prescribed input with the starting direction in either construction.
+
+\head{Amplification and the remaining gap}
+Put $m$ frames of the preceding size $b$ in orthogonal coordinate blocks, all with redundancy $r$, so $d=bm$. The full product is block diagonal. Under independent uniform arrival times the internal permutations are independent, and the squared operator norm is the maximum across blocks. Write $c_b=-b\log(1-1/b)$. Suppose $r\to\infty$ and $b^3=o(r)$.
+\begin{itemize}
+\item If $\liminf((\log m)/r-c_b)>0$, the constructed frames have $B\to1$. Indeed at least one block succeeds with probability at least $1-(1-p)^m$, where $p=\exp(-c_b r-o(r))$ is a lower bound from the construction. The retained norm on success tends to 1.
+\item If $\limsup((\log m)/r-c_b)<0$, the union bound and Theorem~\ref{t:tail} give $\Prb(\|T\|_{\op}^2\ge q)\to0$ for every fixed $0<q<1$, uniformly over these block frames. Since $\|T\|_{\op}\le1$, also $B\to0$.
+\end{itemize}
+For fixed $b$ this locates the threshold away from equality at $r/\log d=1/c_b$. For $b\to\infty$ in the allowed range, $c_b\to1$, so the corresponding constant is 1.
+
+\newpage
+\paragraph{General dimensions.}
+If $\limsup r/\log d<1$, choose a sufficiently large fixed $b$ with $\liminf (\log d)/r>c_b$. Use $\lfloor d/b\rfloor$ blocks and $r$ copies of each remaining coordinate. The lower bound survives. These frames can also exhibit $A\to0$ without invoking [1]. Before perturbing, the expected squared-error matrix is block diagonal and each block has norm at most $b2^{-r}$ by part 1. The remaining coordinate blocks vanish.
+
+\paragraph{Removing repeated rows.}
+For $b=2$ pair the equally spaced lines orthogonally. For $b\ge3$ there are $(b-1)L\le r$ special pairs eventually. Assign each to a different basis and complete each basis by coordinate rows. Fill unassigned bases by the coordinate basis. This consumes exactly $r-d_j L$ copies of each coordinate. Assemble bases of the full space by taking one basis from every block, together with the leftover coordinates.
+
+Independently rotate each of these $r$ real bases by an arbitrarily small amount. For any prescribed $d$ rows their determinant is a real analytic function on $SO(d)^r$ which is nonzero somewhere. Map the selected rows in each basis to disjoint coordinate subsets and choose signs for positive orientation. By connectedness and the identity principle the nonzero set is open dense. Finitely many selections can therefore be made nonsingular simultaneously.
+
+If every row moves by at most $\eta$ in Euclidean norm, each projection moves by at most $2\eta$ in operator norm. Telescoping gives $\|\widetilde T-T\|_{\op}\le2n\eta$ for every order. Both $A$ and $B$ change by at most $4n\eta$. Taking $\eta=n^{-2}$ proves Theorem~\ref{t:results}, part 3, with $A\to0$ and exact tightness. This perturbation allows nearly parallel pairs.
+
+\paragraph{Open question.}
+Does $\liminf r/\log d>1$ suffice for $B\to0$ for arbitrary unit-norm tight frames? The path estimate has dimension-dependent entropy cost, so it cannot be applied at $b=d$ in the logarithmic regime. The local estimate leaves open frames with a row having order $r$ neighbors at a fixed positive squared overlap.
+
+\paragraph{Related work and checks.}
+Direct sums with order-dependent worst directions appear in De Sa [3]. Liu [4] studies expected product norms for general positive semidefinite factors. The single-row constraint, tightness and survival probability are essential to the results here. The programs \texttt{check\_contraction.py} and \texttt{check\_witness.py} test finite identities and the constructed orders. They supply no proof of the asymptotic probabilities.
+
+{\small
+[1] \href{https://github.com/kanami-strinova/rr-quadratic-contraction/blob/292256e/paper/reshuffling.pdf}{Random reshuffling for convex quadratics}, Theorem 1, companion draft (2026).\\
+{}[2] J. Radhakrishnan, \href{https://doi.org/10.1006/jcta.1996.2727}{An entropy proof of Bregman's theorem}, JCTA 77 (1997).\\
+{}[3] C. De Sa, \href{https://proceedings.neurips.cc/paper/2020/file/42299f06ee419aa5d9d07798b56779e2-Paper.pdf}{Random reshuffling is not always better}, Section 2.3 (2020).\\
+{}[4] Z. Liu, \href{https://arxiv.org/abs/2611.07649}{A graph-theoretic approach to matrix AM--GM}, Sections 3--5 (2026).
+}
+\end{document}

@@ -4,6 +4,13 @@
 
 **Research draft, 17 December 2026.** This AI-assisted manuscript is open for scrutiny. It has not been peer reviewed. No claim of priority is made.
 
+## Follow-up papers
+
+1. [Simultaneous contraction in a randomly reshuffled Kaczmarz pass](notes/simultaneous.pdf) · [Source](notes/simultaneous.tex). For unit-norm tight frames with redundancy $r=n/d$, a uniform permutation satisfies $\mathbb E\|T\|_{\mathrm{op}}^2\le d\,2^{-r}$. The sufficient coefficient in front of $\log d$ improves to 1 under a local fourth-moment assumption. The unrestricted coefficient remains open between 1 and $1/\log 2$.
+2. [Sharp exponential growth for a symmetrized matrix arithmetic–geometric mean](notes/symmetrized.pdf) · [Source](notes/symmetrized.tex). With $\sum_i A_i^2=nI$ and positive factors, the largest possible $\|\mathbb E T^*T\|$ for a full permutation in unrestricted dimension is $(n^n/n!)\exp[-\Theta(\sqrt n)]$. Section 6 gives the exact self-adjoint optimum. Section 8 compares probabilities of no repeated outcomes in quantum measurements.
+
+The [research notes](notes/README.md) give the hypotheses, scope of the novelty search and reproducibility instructions. Both are unreviewed research drafts.
+
 Can a single random pass contract the expected squared distance exponentially in the number of components, even when their Hessians do not commute? The draft gives a proof by tracking what changes when subsets of previously visited components are deleted. These extra quantities are needed only in the proof.
 
 ## Main results
@@ -50,7 +57,7 @@ python verify.py
 | [Affine recursion](checks/check_noise.py) | Two noise estimates, the position swap, conditional variance and contraction of the corrected potential |
 | [Independent two-epoch enumeration](checks/check_epochs.py) | Direct products of every pair of permutations in six small problems, for six step sizes and all 204 prefix horizons |
 
-The final program checks the quadratic forms for every initial vector and noise scaling in its examples. It also checks a slightly stronger rational surrogate for the exponential epoch factor. Finite examples can expose mistakes but cannot prove the universal inequalities.
+The two-epoch program checks the quadratic forms for every initial vector and noise scaling in its examples. It also checks a slightly stronger rational surrogate for the exponential epoch factor. The same command runs the [three additional checks](notes/README.md) for the follow-up papers. Finite examples can expose mistakes but cannot prove the universal inequalities.
 
 ## Paper build
 
